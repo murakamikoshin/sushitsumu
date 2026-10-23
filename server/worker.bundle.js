@@ -56,12 +56,17 @@ function makeRng(seed) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
-/* index.html の rollItem() と同じ引き方。引く回数まで揃える */
+/* index.html の rollItem() と同じ引き方。引く回数まで揃える。
+   重み（ROLL_W）は index.html の ROLL_W と同じでなければならない */
+const ROLL_W = [1, 1, 2, 3, 2];   // シャリ/玉子/エビ/サーモン/マグロ
+const ROLL_T = ROLL_W.reduce(function (a, b) { return a + b; }, 0);
 function makeRoller(seed) {
   const r = makeRng(seed);
   return function () {
     if (Math.floor(r() * GARI_RATE) === 0) return -1;   // -1 = ガリ
-    return Math.floor(r() * 3);
+    let x = r() * ROLL_T;
+    for (let i = 0; i < ROLL_W.length; i++) { x -= ROLL_W[i]; if (x < 0) return i; }
+    return 0;
   };
 }
 
