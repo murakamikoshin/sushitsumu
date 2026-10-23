@@ -3,6 +3,7 @@
        node tools/check.mjs
 
    走らせるもの:
+     0. tools/verify-sync.mjs    番付サーバーの検算が、ゲームと同じ定数か
      1. tools/asciify.mjs        配布物に非 ASCII の字が残っていないか
      2. tools/i18n-fit.mjs       十四言語ぶんの字が枠に収まるか
      3. tools/dist.mjs           配る形（dist/）に組む
@@ -18,6 +19,7 @@ import { existsSync } from 'node:fs';
 
 const ROOT = new URL('..', import.meta.url).pathname.replace(/\/$/, '');
 const JOBS = [
+  ['検算の定数',   ROOT + '/tools/verify-sync.mjs'],
   ['字の点検',     ROOT + '/tools/asciify.mjs'],
   ['十四言語',     ROOT + '/tools/i18n-fit.mjs'],
   ['配る形',       ROOT + '/tools/dist.mjs'],

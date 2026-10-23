@@ -30,7 +30,7 @@
  */
 
 const MERGE_SCORE  = [8, 18, 36, 70, 130, 230, 380, 600, 950, 1500];
-const GOLDEN_BONUS = 8000;
+const GOLDEN_BONUS = 25000;
 const GARI_SCORE   = 40;
 const GARI_RATE    = 20;
 const LAST         = 10;      // ゴールデンすし桶のレベル
