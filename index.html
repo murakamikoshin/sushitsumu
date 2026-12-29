@@ -142,6 +142,16 @@ body {
   border-radius: 2px; padding: 4px 9px; cursor: pointer;
 }
 .sndBtn:active { opacity: .6; }
+/* 狭い画面（指で押す）：ボタンを押せる大きさに、ラベルを読める大きさにする。
+   見た目の枠は小さいまま、押せる範囲だけ上下に広げる */
+@media (max-width: 859px) {
+  .lbl { font-size: 11px; }
+  .hi { font-size: 11px; }
+  .hi b { font-size: 12.5px; }
+  .sndBtn { position: relative; margin-top: 9px; font-size: 11px; padding: 8px 11px; min-height: 32px; }
+  .sndBtn::after { content: ""; position: absolute; left: 0; right: 0; top: -7px; bottom: -7px; }
+  body.lat .sndBtn { font-size: 10px; padding: 8px 8px; }
+}
 
 /* NEXT は白木の丸盆に乗せる */
 .tray {
@@ -4494,8 +4504,25 @@ function orderMade(level) {
 /* 注文の木札（壁に掛ける） */
 function drawOrder() {
   if (gameMode !== 'order') return;
-  var PW = 224, PH = 78;
-  var px = (W - PW) / 2, py = BARREL_TOP - 98;   // 待機中のネタと重ならない位置
+  var PW = 224, PH = 60;
+  // 待機中のネタ（y=200 前後）に隠れないよう、のれんの裾に掛ける。
+  // 前は桶のすぐ上（y=152〜230）に置いていて、真ん中で待つネタが品名に重なっていた
+  var px = (W - PW) / 2, py = 117;
+
+  // 指で持ち上げたネタが札に掛かっている間だけ、札を薄くする（ネタの置き場所が見えるように。
+  // 待っている間は掛からない高さなので、品名はいつも読める）
+  var veil = false;
+  if (current && pointerDown) {
+    var hh = itemHalfHeight(current);
+    veil = previewY - hh < py + PH && previewY + hh > py &&
+           previewX + 40 > px && previewX - 40 < px + PW;
+  }
+  ctx.save();
+  if (veil) ctx.globalAlpha = 0.5;
+  drawOrderCard(px, py, PW, PH);
+  ctx.restore();
+}
+function drawOrderCard(px, py, PW, PH) {
 
   // 掛け紐
   ctx.strokeStyle = 'rgba(70,45,16,.5)';
@@ -4535,9 +4562,9 @@ function drawOrder() {
 
   // ネタ
   var sp = sprites[order.level];
-  var k = Math.min(52 / sp.w, 46 / sp.h);
+  var k = Math.min(48 / sp.w, 40 / sp.h);
   ctx.save();
-  ctx.translate(px + 36, py + 32);
+  ctx.translate(px + 35, py + 32);
   ctx.scale(k, k);
   paintSprite(ctx, sp);
   ctx.restore();
@@ -4546,12 +4573,12 @@ function drawOrder() {
   ctx.textAlign = 'left';
   ctx.fillStyle = 'rgba(120,86,38,.85)';
   ctx.font = '600 9.5px ' + F_MIN;
-  ctx.fillText(t('orderHead'), px + 70, py + 15);
+  ctx.fillText(t('orderHead'), px + 70, py + 12);
   if (orderMult > 1) {
     ctx.textAlign = 'right';
     ctx.fillStyle = '#c8402f';
     ctx.font = '700 12px ' + F_GO;
-    ctx.fillText(t('noren2') + orderMult.toFixed(1), px + PW - 12, py + 15);
+    ctx.fillText(t('noren2') + orderMult.toFixed(1), px + PW - 12, py + 12);
   }
 
   // 二行目：品名。長い名前は札からはみ出すので自動で縮める
@@ -4564,11 +4591,11 @@ function drawOrder() {
     fs -= 1;
     ctx.font = '600 ' + fs + 'px ' + F_MIN;
   }
-  ctx.fillText(nm, px + 70, py + 36);
+  ctx.fillText(nm, px + 70, py + 38);
 
   // 三行目：貫数を丸で数える
   for (var i = 0; i < order.need; i++) {
-    var cx = px + 75 + i * 15, cy = py + 55;
+    var cx = px + 75 + i * 15, cy = py + 52;
     ctx.beginPath();
     ctx.arc(cx, cy, 5, 0, 6.2832);
     ctx.fillStyle = i < order.done ? '#c8402f' : 'rgba(120,86,38,.22)';
@@ -4576,17 +4603,17 @@ function drawOrder() {
   }
   ctx.fillStyle = 'rgba(120,86,38,.85)';
   ctx.font = '600 10px ' + F_MIN;
-  ctx.fillText(order.need + t('pieces'), px + 75 + order.need * 15 + 3, py + 56);
+  ctx.fillText(order.need + t('pieces'), px + 75 + order.need * 15 + 3, py + 53);
 
   // 残り時間
   var left = Math.max(0, order.until - performance.now());
   var ratio = Math.max(0, Math.min(1, left / order.span));
   var bx = px + 70, bw = PW - 82;
   ctx.fillStyle = 'rgba(120,86,38,.2)';
-  rr(ctx, bx, py + PH - 16, bw, 5, 2.5);
+  rr(ctx, bx, py + 20, bw, 4, 2);
   ctx.fill();
   ctx.fillStyle = ratio < 0.25 ? '#c8402f' : '#8a6a2c';
-  rr(ctx, bx, py + PH - 16, Math.max(2, bw * ratio), 5, 2.5);
+  rr(ctx, bx, py + 20, Math.max(2, bw * ratio), 4, 2);
   ctx.fill();
 }
 
